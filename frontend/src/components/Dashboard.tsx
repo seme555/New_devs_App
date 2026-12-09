@@ -11,6 +11,9 @@ const Dashboard: React.FC = () => {
   // Properties come from the API, scoped to the logged-in tenant (no hardcoded cross-tenant list)
   const [properties, setProperties] = useState<Property[]>([]);
   const [selectedProperty, setSelectedProperty] = useState('');
+  // Reporting month in "YYYY-MM" format; empty = all time. Defaults to March 2024 (seed data period).
+  const [selectedMonth, setSelectedMonth] = useState('2024-03');
+  const [year, month] = selectedMonth ? selectedMonth.split('-').map(Number) : [undefined, undefined];
 
   useEffect(() => {
     SecureAPI.getDashboardProperties()
@@ -36,6 +39,18 @@ const Dashboard: React.FC = () => {
                 </p>
               </div>
               
+              <div className="flex flex-col sm:flex-row gap-4">
+              {/* Month Selector (month boundaries use each property's local timezone) */}
+              <div className="flex flex-col sm:items-end">
+                <label className="text-xs font-medium text-gray-700 mb-1">Month (empty = all time)</label>
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="block w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
+                />
+              </div>
+
               {/* Property Selector */}
               <div className="flex flex-col sm:items-end">
                 <label className="text-xs font-medium text-gray-700 mb-1">Select Property</label>
@@ -51,11 +66,12 @@ const Dashboard: React.FC = () => {
                   ))}
                 </select>
               </div>
+              </div>
             </div>
           </div>
 
           <div className="space-y-6">
-            {selectedProperty && <RevenueSummary propertyId={selectedProperty} />}
+            {selectedProperty && <RevenueSummary propertyId={selectedProperty} month={month} year={year} />}
           </div>
         </div>
       </div>
