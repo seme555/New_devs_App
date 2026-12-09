@@ -1,12 +1,9 @@
-import logging
 from decimal import Decimal
 from typing import Dict, Any, Optional
 
 from sqlalchemy import text
 
 from app.core.database_pool import db_pool
-
-logger = logging.getLogger(__name__)
 
 
 async def _get_session():
